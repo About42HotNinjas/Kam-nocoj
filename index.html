@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kam nocoj v Ljubljani</title>
-<meta name="claude:search" content="Mobilni seznam dogodkov v Ljubljani za študente: zabave, koncerti, plesni večeri v Ljubljani, Celju, Mariboru in Gradcu, dogodki v študentskih domovih, brezplačni dogodki in kultura. Filtriraš po kategoriji in datumu, pregleduješ mesečni koledar, iščeš, shraniš priljubljene in dodaš svoje dogodke z obrazcem. Temna nočna stran z ilustracijo mesta z lučkami, kot žepni napovednik dogodkov ali event guide.">
+<meta name="claude:search" content="Mobilni seznam dogodkov v Ljubljani za študente: zabave, koncerti, plesni večeri v Ljubljani, Celju, Mariboru in Gradcu, dogodki v študentskih domovih, brezplačni dogodki in kultura. Filtriraš po kategoriji in datumu, pregleduješ mesečni koledar s swipanjem, dodaš dogodek v Google koledar, iščeš, shraniš priljubljene in dodaš svoje dogodke z obrazcem. Temna nočna stran z ilustracijo mesta z lučkami, kot žepni napovednik dogodkov ali event guide.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f24">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,6 +71,9 @@ button.go{background:var(--hot);border-color:var(--hot);color:#fff;justify-self:
 .grid .dots i.s{background:var(--hot)}.grid .dots i.f{background:var(--mint)}.grid .dots i.p{background:var(--lamp)}.grid .dots i.d{background:#f2a7c3}
 .grid button.day[aria-pressed=true] .dots i{outline:1px solid #1a1300}
 .grid .n{font-size:13px;font-weight:600;color:var(--mute)}.grid button.day[aria-pressed=true] .n{color:#1a1300}
+.acts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.acts a,.acts .shr{min-height:36px;display:inline-flex;align-items:center}
+.shr{background:none;border:0;color:var(--lamp);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;padding:0}
+.grid{touch-action:pan-y}
 #count{color:var(--mute);font-size:14px;margin:8px 0 0}
 @media(prefers-reduced-motion:no-preference){.tw{animation:tw 3s ease-in-out infinite alternate}}
 @keyframes tw{from{opacity:.55}to{opacity:1}}
@@ -340,7 +343,14 @@ const tk=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t);return m?m[1].padStart(2,'0')+m
 const okC=e=>st.c==='all'||(st.c==='fav'?fav.includes(key(e)):e.c.includes(st.c));
 const okQ=e=>!st.q||(e.n+' '+e.v+' '+(e.x||'')).toLowerCase().includes(st.q);
 const tags=e=>'<div class="tags">'+e.c.map(c=>`<span class="tag ${TL[c][1]}">${TL[c][0]}</span>`).join('')+`<span class="tag">${esc(e.p)}</span></div>`;
-const card=(e,tm)=>`<article class="ev"><div class="t${/^\d/.test(tm)?'':' w'}">${esc(tm)}</div><div><h3>${esc(e.n)}</h3><p>${esc(e.v)}${e.x?' · '+esc(e.x):''}</p>${tags(e)}${e.id?`<button class="del" data-id="${esc(e.id)}">Odstrani</button>`:''}${/^https:\/\//.test(e.u||'')?`<p><a href="${esc(e.u)}" target="_blank" rel="noopener">Več o dogodku</a></p>`:''}</div><button class="star" data-k="${esc(key(e))}" aria-pressed="${fav.includes(key(e))}" aria-label="Shrani dogodek">★</button></article>`;
+
+const canShare=!!navigator.share&&!window.claude;
+const gmap=e=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.v+(/graz|maribor|celje|straß|avstrija|snovik/i.test(e.v+(e.x||''))?'':', Ljubljana'));
+const gcal=e=>{const m=/^(\d{1,2}):(\d\d)/.exec(e.t),d=e.d.replace(/-/g,'');let dates;
+  if(m){const s=new Date(pd(e.d).getTime()+(+m[1]*60+ +m[2])*6e4),f=x=>ymd(x).replace(/-/g,'')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';dates=f(s)+'/'+f(new Date(s.getTime()+3*36e5))}
+  else{dates=d+'/'+ymd(add(pd(e.d),1)).replace(/-/g,'')}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Europe/Ljubljana&text='+encodeURIComponent(e.n)+'&dates='+dates+'&location='+encodeURIComponent(e.v)+'&details='+encodeURIComponent((e.x?e.x+'\n':'')+(e.u||''))};
+const card=(e,tm)=>`<article class="ev"><div class="t${/^\d/.test(tm)?'':' w'}">${esc(tm)}</div><div><h3>${esc(e.n)}</h3><p>${esc(e.v)}${e.x?' · '+esc(e.x):''}</p>${tags(e)}${e.id?`<button class="del" data-id="${esc(e.id)}">Odstrani</button>`:''}<p class="acts">${/^https:\/\//.test(e.u||'')?`<a href="${esc(e.u)}" target="_blank" rel="noopener">Več o dogodku</a>`:''}${e.d?`<a href="${esc(gcal(e))}" target="_blank" rel="noopener">V koledar</a>`:''}<a href="${esc(gmap(e))}" target="_blank" rel="noopener">Zemljevid</a>${canShare?`<button class="shr" data-k="${esc(key(e))}">Deli</button>`:''}</p></div><button class="star" data-k="${esc(key(e))}" aria-pressed="${fav.includes(key(e))}" aria-label="Shrani dogodek">★</button></article>`;
 
 const DW=['pon','tor','sre','čet','pet','sob','ned'];
 const MNL=['januar','februar','marec','april','maj','junij','julij','avgust','september','oktober','november','december'];
@@ -384,7 +394,11 @@ document.getElementById('views').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=b.dataset.c;save();render()}});
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.d=b.dataset.d;save();render()}});
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
-document.querySelector('main').addEventListener('click',async e=>{const dy=e.target.closest('.day');if(dy){st.sel=dy.dataset.day;render();return}if(e.target.closest('#mprev,#mnext')){const[y,m]=st.m.split('-').map(Number),x=new Date(y,m-1+(e.target.closest('#mnext')?1:-1),1);st.m=ymd(x).slice(0,7);render();return}const d=e.target.closest('.del');if(d&&db){try{await db.collection(COL).doc(d.dataset.id).delete()}catch(x){}return}const b=e.target.closest('.star');if(!b)return;const k=b.dataset.k,i=fav.indexOf(k);i<0?fav.push(k):fav.splice(i,1);save();render()});
+{let sx=0,sy=0;const mn=document.querySelector('main');
+mn.addEventListener('touchstart',e=>{if(!e.target.closest('.cal'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+mn.addEventListener('touchend',e=>{if(!e.target.closest('.cal')||!sx)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const[y,m]=st.m.split('-').map(Number);st.m=ymd(new Date(y,m-1+(dx<0?1:-1),1)).slice(0,7);render()}},{passive:true});
+document.addEventListener('keydown',e=>{if(st.v!=='cal'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const[y,m]=st.m.split('-').map(Number);st.m=ymd(new Date(y,m-1+(e.key==='ArrowRight'?1:-1),1)).slice(0,7);render()}});}
+document.querySelector('main').addEventListener('click',async e=>{const sh=e.target.closest('.shr');if(sh){const ev=E.concat(E2,O).find(x=>key(x)===sh.dataset.k);if(ev){try{await navigator.share({title:ev.n,text:ev.n+' · '+ev.v+' · '+(ev.d||ev.a)+(ev.t?' '+ev.t:''),url:ev.u||location.href})}catch(x){}}return}const dy=e.target.closest('.day');if(dy){st.sel=dy.dataset.day;render();return}if(e.target.closest('#mprev,#mnext')){const[y,m]=st.m.split('-').map(Number),x=new Date(y,m-1+(e.target.closest('#mnext')?1:-1),1);st.m=ymd(x).slice(0,7);render();return}const d=e.target.closest('.del');if(d&&db){try{await db.collection(COL).doc(d.dataset.id).delete()}catch(x){}return}const b=e.target.closest('.star');if(!b)return;const k=b.dataset.k,i=fav.indexOf(k);i<0?fav.push(k):fav.splice(i,1);save();render()});
 
 let db=null;const COL='dodani';
 const msg=t=>document.getElementById('fmsg').textContent=t;
