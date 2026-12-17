@@ -71,6 +71,7 @@ button.go{background:var(--hot);border-color:var(--hot);color:#fff;justify-self:
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .grid .wd{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
 .grid button.day{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:700 15px Inter,sans-serif}
+.grid button.day.inr{background:rgba(255,200,80,.18);border-color:rgba(255,200,80,.5)}.grid button.day.rend{background:var(--lamp);color:#1a1300;border-color:var(--lamp)}.grid button.day.rend .n{color:#1a1300}.rng{margin:12px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;gap:10px}.rngr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.rng label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}.rin{flex-wrap:nowrap}.rin label{flex:1;min-width:0}.rng input[type=date]{width:100%;min-width:0;font:600 14px Inter,sans-serif;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0b1a1e);color:var(--ink);color-scheme:dark;min-height:42px}.rng .rh{font-size:14px;color:var(--lamp);font-weight:600}h3.rd{font:700 15px Inter,sans-serif;margin:16px 0 6px;color:var(--lamp)}
 .grid button.day.past{opacity:.45}.grid button.day.today{border-color:var(--lamp)}
 .grid button.day[aria-pressed=true]{background:var(--lamp);color:#1a1300;border-color:var(--lamp)}
 .grid .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.grid .dots i{width:6px;height:6px;border-radius:50%;background:var(--ink)}
@@ -481,6 +482,15 @@ const card=(e,tm)=>`<article class="ev${e.d&&past(e)?' gone':''}"><div class="t$
 
 const DW=['pon','tor','sre','čet','pet','sob','ned'];
 const MNL=['januar','februar','marec','april','maj','junij','julij','avgust','september','oktober','november','december'];
+const fmtD=s=>{const d=pd(s);return d.getDate()+'. '+MN[d.getMonth()]};
+function rngBox(RG){const hint=st.rp===1?'Tapni prvi dan v koledarju':st.rp===2?'Zdaj tapni zadnji dan':'';
+  return `<div class="rng" role="group" aria-label="Obdobje"><b>Obdobje od – do</b><div class="rngr rin"><label><span>od</span><input type="date" id="r1" value="${st.r1||''}"></label><label><span>do</span><input type="date" id="r2" value="${st.r2||''}"></label></div><div class="rngr"><button class="c" id="rpick" aria-pressed="${!!st.rp}">${st.rp?'Prekliči':'Izberi v koledarju'}</button>${RG||st.r1||st.r2?'<button class="c" id="rclr">Počisti obdobje</button>':''}${hint?`<span class="rh">${hint}</span>`:''}</div></div>`}
+function rngList(RG,all){
+  const ev=all.filter(e=>e.d>=RG[0]&&e.d<=RG[1]).sort((x,y)=>(x.d+tk(x.t)).localeCompare(y.d+tk(y.t))),gr={};ev.forEach(e=>(gr[e.d]=gr[e.d]||[]).push(e));
+  const ol=O.filter(e=>e.a<=RG[1]&&e.b>=RG[0]&&okC(e)&&okQ(e)&&okP(e));
+  const html=`<h2>Od ${fmtD(RG[0])} do ${fmtD(RG[1])}</h2>`+(ev.length?Object.keys(gr).map(d=>{const x=pd(d);return `<h3 class="rd">${DN[x.getDay()][0].toUpperCase()+DN[x.getDay()].slice(1)}, ${fmtD(d)}</h3>`+gr[d].map(e=>card(e,e.t)).join('')}).join(''):'<p class="empty">V tem obdobju ni posameznih dogodkov za izbrane filtre.</p>');
+  return [html,ol,ev.length];
+}
 function renderCal(){
   if(!st.sel)st.sel=ymd(T0);
   if(!st.m)st.m=st.sel.slice(0,7);
@@ -490,15 +500,15 @@ function renderCal(){
   const on=d=>O.filter(e=>e.a<=d&&e.b>=d&&okC(e)&&okQ(e)&&okP(e));
   let g=DW.map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<(first.getDay()+6)%7;i++)g+='<div></div>';
-  const td=ymd(T0);
+  const td=ymd(T0),RG=st.r1&&st.r2?(st.r1<=st.r2?[st.r1,st.r2]:[st.r2,st.r1]):null;
   for(let k=1;k<=last;k++){const d=ymd(new Date(y,mo-1,k)),l=by[d]||[],cs=[...new Set(l.flatMap(e=>e.c))].filter(c=>c!=='k').slice(0,4);
-    g+=`<button class="day${d<td?' past':''}${d===td?' today':''}" data-day="${d}" aria-pressed="${d===st.sel}" aria-label="${k}. ${MNL[mo-1]}, ${l.length} dogodkov">${k}<span class="dots">${cs.map(c=>`<i class="${c}"></i>`).join('')}</span>${l.length?`<span class="n">${l.length}</span>`:''}</button>`}
+    const inr=RG&&d>=RG[0]&&d<=RG[1];g+=`<button class="day${d<td?' past':''}${d===td?' today':''}${inr?' inr':''}${RG&&(d===RG[0]||d===RG[1])?' rend':''}" data-day="${d}" aria-pressed="${!RG&&d===st.sel}" aria-label="${k}. ${MNL[mo-1]}, ${l.length} dogodkov">${k}<span class="dots">${cs.map(c=>`<i class="${c}"></i>`).join('')}</span>${l.length?`<span class="n">${l.length}</span>`:''}</button>`}
   const sd=pd(st.sel),lab=st.sel===td?'Danes':DN[sd.getDay()][0].toUpperCase()+DN[sd.getDay()].slice(1);
-  const dl=(by[st.sel]||[]).sort((a,b)=>tk(a.t).localeCompare(tk(b.t))),ol=on(st.sel);
-  document.getElementById('list').innerHTML=`<section class="cal"><div class="calh"><button id="mprev" aria-label="Prejšnji mesec">‹</button><h2>${MNL[mo-1][0].toUpperCase()+MNL[mo-1].slice(1)} ${y}</h2><button id="mnext" aria-label="Naslednji mesec">›</button></div><div class="grid">${g}</div></section><div class="dayl"><h2>${lab} <small>${sd.getDate()}. ${MN[sd.getMonth()]}</small>${wx(st.sel)}<span class="rel">swipaj za drug dan</span></h2>`+(dl.length?dl.map(e=>card(e,e.t)).join(''):'<p class="empty">Ta dan ni posameznih dogodkov za izbrane filtre.</p>')+'</div>';
-  document.getElementById('ongoing').innerHTML=ol.length?'<h2>Ta dan tudi</h2>'+ol.map(e=>{const z=pd(e.b);return card({...e,x:(e.x?e.x+' ':'')+e.t+', do '+z.getDate()+'. '+MN[z.getMonth()]},'∞')}).join(''):'';
-  const n=dl.length+ol.length;
-  document.getElementById('count').textContent=n+(n===1?' dogodek':n===2?' dogodka':n<5?' dogodki':' dogodkov')+' na izbrani dan';
+  const dl=(by[st.sel]||[]).sort((a,b)=>tk(a.t).localeCompare(tk(b.t))),RR=RG?rngList(RG,all):null,ol=RG?RR[1]:on(st.sel);
+  document.getElementById('list').innerHTML=`<section class="cal"><div class="calh"><button id="mprev" aria-label="Prejšnji mesec">‹</button><h2>${MNL[mo-1][0].toUpperCase()+MNL[mo-1].slice(1)} ${y}</h2><button id="mnext" aria-label="Naslednji mesec">›</button></div><div class="grid">${g}</div></section>${rngBox(RG)}<div class="dayl${RG?' isr':''}">`+(RG?RR[0]:`<h2>${lab} <small>${sd.getDate()}. ${MN[sd.getMonth()]}</small>${wx(st.sel)}<span class="rel">swipaj za drug dan</span></h2>`+(dl.length?dl.map(e=>card(e,e.t)).join(''):'<p class="empty">Ta dan ni posameznih dogodkov za izbrane filtre.</p>'))+'</div>';
+  document.getElementById('ongoing').innerHTML=ol.length?(RG?'<h2>Vsak dan v tem obdobju</h2>':'<h2>Ta dan tudi</h2>')+ol.map(e=>{const z=pd(e.b);return card({...e,x:(e.x?e.x+' ':'')+e.t+', do '+z.getDate()+'. '+MN[z.getMonth()]},'∞')}).join(''):'';
+  const n=(RG?RR[2]:dl.length)+ol.length;
+  document.getElementById('count').textContent=n+(n===1?' dogodek':n===2?' dogodka':n<5?' dogodki':' dogodkov')+(RG?' v izbranem obdobju':' na izbrani dan');
 }
 
 function tonight(){
@@ -563,17 +573,18 @@ for(const r of ['days'])document.getElementById(r).addEventListener('click',e=>{
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.v=b.dataset.v;save();render()}});
 document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=tog(st.c,b.dataset.c,['all','fav']);save();render()}});
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.d=b.dataset.d;save();render()}});
+document.addEventListener('change',e=>{if(e.target.id==='r1'||e.target.id==='r2'){st[e.target.id]=e.target.value;st.rp=0;if(st.r1&&!st.r2)st.r2=st.r1;if(e.target.value)st.m=e.target.value.slice(0,7);render()}});
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
 {let sx=0,sy=0;const mn=document.querySelector('main');
 mn.addEventListener('touchstart',e=>{if(!e.target.closest('.cal,.dayl'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-mn.addEventListener('touchend',e=>{if(!e.target.closest('.cal,.dayl')||!sx)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;if(e.target.closest('.dayl')&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){st.sel=ymd(add(pd(st.sel),dx<0?1:-1));st.m=st.sel.slice(0,7);render();return}if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const[y,m]=st.m.split('-').map(Number);st.m=ymd(new Date(y,m-1+(dx<0?1:-1),1)).slice(0,7);render()}},{passive:true});
+mn.addEventListener('touchend',e=>{if(!e.target.closest('.cal,.dayl')||!sx)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;if(e.target.closest('.dayl')&&!(st.r1&&st.r2)&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){st.sel=ymd(add(pd(st.sel),dx<0?1:-1));st.m=st.sel.slice(0,7);render();return}if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){const[y,m]=st.m.split('-').map(Number);st.m=ymd(new Date(y,m-1+(dx<0?1:-1),1)).slice(0,7);render()}},{passive:true});
 document.addEventListener('keydown',e=>{if(st.v!=='cal'||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const[y,m]=st.m.split('-').map(Number);st.m=ymd(new Date(y,m-1+(e.key==='ArrowRight'?1:-1),1)).slice(0,7);render()}});}
 document.querySelector('main').addEventListener('click',async e=>{
   const tc=e.target.closest('[data-tc]');if(tc){st.c=tc.dataset.tc;save();render();document.getElementById('filtri').scrollIntoView({block:'start'});return}
   const vq=e.target.closest('.venue');if(vq){st.q=vq.dataset.q.toLowerCase();document.getElementById('q').value=vq.dataset.q;render();document.getElementById('filtri').scrollIntoView({block:'start'});return}
   const jp=e.target.closest('[data-jump]');if(jp){const k=jp.dataset.jump;if(!document.getElementById('d-'+k)){st.d='all';save();render()}document.getElementById('d-'+k)?.scrollIntoView({block:'start'});return}
   if(e.target.closest('#plan')){const l=E.concat(E2).filter(x=>fav.includes(key(x))&&x.d>=ymd(T0)).sort((a,b)=>(a.d+tk(a.t)).localeCompare(b.d+tk(b.t)));const txt='Moj plan – Kam nocoj\n'+l.map(x=>{const d=pd(x.d);return `${d.getDate()}. ${MN[d.getMonth()]} ${x.t} · ${x.n} · ${x.v}`}).join('\n');try{await navigator.clipboard.writeText(txt);e.target.textContent='Kopirano ✓'}catch(x){e.target.textContent='Kopiranje ni uspelo'}return}
-const sh=e.target.closest('.shr');if(sh){const ev=E.concat(E2,O).find(x=>key(x)===sh.dataset.k);if(ev){try{await navigator.share({title:ev.n,text:ev.n+' · '+ev.v+' · '+(ev.d||ev.a)+(ev.t?' '+ev.t:''),url:ev.u||location.href})}catch(x){}}return}const dy=e.target.closest('.day');if(dy){st.sel=dy.dataset.day;render();return}if(e.target.closest('#mprev,#mnext')){const[y,m]=st.m.split('-').map(Number),x=new Date(y,m-1+(e.target.closest('#mnext')?1:-1),1);st.m=ymd(x).slice(0,7);render();return}const d=e.target.closest('.del');if(d&&db){try{await db.collection(COL).doc(d.dataset.id).delete()}catch(x){}return}const b=e.target.closest('.star');if(!b)return;const k=b.dataset.k,i=fav.indexOf(k);i<0?fav.push(k):fav.splice(i,1);save();render()});
+const sh=e.target.closest('.shr');if(sh){const ev=E.concat(E2,O).find(x=>key(x)===sh.dataset.k);if(ev){try{await navigator.share({title:ev.n,text:ev.n+' · '+ev.v+' · '+(ev.d||ev.a)+(ev.t?' '+ev.t:''),url:ev.u||location.href})}catch(x){}}return}const dy=e.target.closest('.day');if(dy){const d=dy.dataset.day;if(st.rp===1){st.r1=d;st.r2='';st.rp=2}else if(st.rp===2){st.r2=d;st.rp=0}else{st.sel=d;st.r1=st.r2=''}render();return}if(e.target.closest('#rpick')){st.rp=st.rp?0:1;render();return}if(e.target.closest('#rclr')){st.r1=st.r2='';st.rp=0;render();return}if(e.target.closest('#mprev,#mnext')){const[y,m]=st.m.split('-').map(Number),x=new Date(y,m-1+(e.target.closest('#mnext')?1:-1),1);st.m=ymd(x).slice(0,7);render();return}const d=e.target.closest('.del');if(d&&db){try{await db.collection(COL).doc(d.dataset.id).delete()}catch(x){}return}const b=e.target.closest('.star');if(!b)return;const k=b.dataset.k,i=fav.indexOf(k);i<0?fav.push(k):fav.splice(i,1);save();render()});
 
 let db=null;const COL='dodani';
 const msg=t=>document.getElementById('fmsg').textContent=t;
