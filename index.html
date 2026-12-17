@@ -104,6 +104,29 @@ body.compact .ev h3{font-size:16px}
 .tag.new{background:#8fb8ff;color:#0a1a33}
 .wx{font:600 13px Inter,sans-serif;color:#9fd3ff;margin-left:8px}
 @media(max-width:380px){.mini .c{padding:0 10px;font-size:14px}}
+
+/* layout fix */
+.mini{flex-wrap:wrap;gap:6px}
+.mini #views{display:inline-flex;gap:0;flex-wrap:nowrap;border:1px solid var(--line);border-radius:23px;overflow:hidden;background:var(--panel)}
+.mini #views button.c{border:0;border-radius:0;min-height:42px;padding:0 14px;white-space:nowrap}
+.mini .right{display:flex;gap:6px;margin-left:auto}
+.mini #cmp{min-width:44px;min-height:42px;padding:0;font-size:18px}
+.mini a.c.fl{min-height:42px;padding:0 14px;white-space:nowrap}
+button.c,a.c{white-space:nowrap}
+.tags button.tag{border:0!important;outline-offset:2px}
+.acts{gap:2px 14px;margin-top:6px}.acts a,.acts .shr{min-height:32px}
+#top{display:none!important}
+.ev{grid-template-columns:clamp(52px,16vw,64px) minmax(0,1fr) 40px;gap:10px}
+.row button.c{max-width:100%}
+@media(max-width:360px){.mini #views button.c{padding:0 10px;font-size:14px}.mini a.c.fl{padding:0 10px;font-size:14px}button.c{padding:0 13px;font-size:14px}}
+
+#xtra{margin-top:8px}
+.gtogs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.gt{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;cursor:pointer;text-align:start;font-family:Inter,sans-serif}
+.gt span{font-size:12px;font-weight:700;color:var(--mute)}.gt span::after{content:' ▾'}
+.gt[aria-expanded=true]{border-color:var(--lamp);background:#173b47}.gt[aria-expanded=true] span::after{content:' ▴'}
+.gt b{font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp{padding:10px 0 2px}
 #count{color:#dfe9ea}body.hasbg .add{background:rgba(18,48,58,.85)}body.hasbg h2{text-shadow:0 2px 8px #000}
 body.hasbg .ev{background:rgba(11,31,36,.8);border-radius:12px;padding-inline:10px;border-top:0;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){#bgimg{transition:none}}
@@ -146,10 +169,12 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 </svg>
 </header>
 
-<div class="mini"><div class="row" id="views" role="group" aria-label="Pogled"><button class="c" data-v="list" aria-pressed="true">Seznam</button><button class="c" data-v="cal" aria-pressed="false">Koledar</button></div><button class="c" id="cmp" aria-pressed="false" aria-label="Kompaktni pogled">Na kratko</button><a class="c fl" href="#filtri" id="flink">Filtri <span id="fcount"></span></a></div>
+<div class="mini"><div class="row" id="views" role="group" aria-label="Pogled"><button class="c" data-v="list" aria-pressed="true">Seznam</button><button class="c" data-v="cal" aria-pressed="false">Koledar</button></div><div class="right"><button class="c" id="cmp" aria-pressed="false" aria-label="Kompaktni pogled" title="Na kratko">☰</button><a class="c fl" href="#filtri" id="flink">Filtri <span id="fcount"></span></a></div></div>
 <div class="bar" id="filtri">
 <input id="q" type="search" placeholder="Išči: Metelkova, koncert, Rog …" aria-label="Iskanje dogodkov">
-<p class="lbl">Kaj</p>
+<div class="gtogs" role="group" aria-label="Filtri"><button class="gt" data-g="kaj" aria-expanded="false"><span>Kaj</span><b id="cur-kaj"></b></button><button class="gt" data-g="kdaj" aria-expanded="false"><span>Kdaj</span><b id="cur-kdaj"></b></button><button class="gt" data-g="kje" aria-expanded="false"><span>Kje</span><b id="cur-kje"></b></button></div>
+<div class="grps">
+<div class="grp" id="g-kaj" hidden>
 <div class="row" id="cats" role="group" aria-label="Kategorija">
 <button class="c" data-c="all" aria-pressed="true">Vse</button>
 <button class="c" data-c="s" aria-pressed="false">Študentsko</button>
@@ -158,9 +183,8 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 <button class="c" data-c="d" aria-pressed="false">Ples</button>
 <button class="c" data-c="k" aria-pressed="false">Kultura</button>
 <button class="c" data-c="fav" aria-pressed="false">★ Shranjeno <span id="favn"></span></button>
-</div>
-<div class="row"><button class="c" id="cheap" aria-pressed="false">Poceni (do 10 €)</button><button class="c" id="reset">Počisti filtre</button></div>
-<p class="lbl" id="dlbl">Kdaj</p>
+</div></div>
+<div class="grp" id="g-kdaj" hidden>
 <div class="row d" id="days" role="group" aria-label="Datum">
 <button class="c" data-d="today" aria-pressed="false">Danes</button>
 <button class="c" data-d="tom" aria-pressed="false">Jutri</button>
@@ -168,7 +192,8 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 <button class="c" data-d="week" aria-pressed="true">7 dni</button>
 <button class="c" data-d="all" aria-pressed="false">Vse naprej</button>
 </div>
-<p class="lbl">Kje</p>
+</div>
+<div class="grp" id="g-kje" hidden>
 <div class="row m" id="cities" role="group" aria-label="Mesto">
 <button class="c" data-m="all" aria-pressed="true">Povsod</button>
 <button class="c" data-m="lj" aria-pressed="false">Ljubljana</button>
@@ -176,7 +201,9 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 <button class="c" data-m="ce" aria-pressed="false">Celje</button>
 <button class="c" data-m="gr" aria-pressed="false">Graz in Avstrija</button>
 <button class="c" data-m="dr" aria-pressed="false">Drugje</button>
+</div></div>
 </div>
+<div class="row" id="xtra"><button class="c" id="cheap" aria-pressed="false">Poceni (do 10 €)</button><button class="c" id="reset">Počisti filtre</button></div>
 <div class="cnt"><p id="count"></p><button class="c" id="rnd">Presenetí me</button></div><p id="off" hidden>Brez povezave. Prikazujem shranjene dogodke.</p>
 </div>
 
@@ -448,13 +475,14 @@ function tonight(){
   el.innerHTML=`<div class="big">Danes ${l.length} ${l.length===1?'dogodek':l.length===2?'dogodka':l.length<5?'dogodki':'dogodkov'}</div>`+[['s','študentskih'],['f','zastonj'],['p','zabav'],['d','plesov']].filter(([k])=>c(k)).map(([k,n])=>`<button class="${k}" data-tn="${k}">${c(k)} ${n}</button>`).join('');
 }
 function render(){
+  {const C={all:'Vse',s:'Študentsko',f:'Zastonj',p:'Zabave',d:'Ples',k:'Kultura',fav:'Shranjeno'},D={today:'Danes',tom:'Jutri',wknd:'Ta vikend',week:'7 dni',all:'Vse naprej'},M={all:'Povsod',lj:'Ljubljana',mb:'Maribor',ce:'Celje',gr:'Graz',dr:'Drugje'};
+   document.getElementById('cur-kaj').textContent=C[st.c]||'Vse';document.getElementById('cur-kdaj').textContent=st.v==='cal'?'Koledar':D[st.d];document.querySelector('.gt[data-g="kdaj"]').disabled=st.v==='cal';document.getElementById('cur-kje').textContent=M[st.city];}
   document.body.classList.toggle('compact',!!st.cmp);document.getElementById('cmp').setAttribute('aria-pressed',!!st.cmp);
   tonight();
   for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',b.dataset.m===st.city);
   {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':st.c==='s'?'bg-studentsko.jpg':'';if(im){bg.style.backgroundImage='url('+im+')';bg.style.backgroundSize=st.c==='p'?'auto 135%':'cover';bg.style.backgroundPosition=st.c==='p'?'50% 80%':st.c==='s'?'48% 40%':'center 35%'}bg.classList.toggle('bright',st.c==='s');document.body.classList.toggle('hasbg',!!im);}
   {const n=(st.c!=='all')+(st.city!=='all')+(!!st.ch)+(!!st.q)+(st.v!=='cal'&&st.d!=='week');document.getElementById('fcount').textContent=n?'('+n+')':'';}
-  document.getElementById('dlbl').hidden=st.v==='cal';
-  document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
+    document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
   document.getElementById('cheap').setAttribute('aria-pressed',!!st.ch);
   document.getElementById('pick').innerHTML='';
   for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===st.v);
@@ -495,6 +523,9 @@ document.getElementById('cmp').addEventListener('click',()=>{st.cmp=!st.cmp;save
 document.getElementById('tonight').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;st.c=b.dataset.tn;st.d='today';st.v='list';save();render();document.getElementById('filtri').scrollIntoView({block:'start'})});
 setTimeout(()=>{try{localStorage.setItem('ktl-seen',JSON.stringify(E.map(key)))}catch(x){}},4000);
 if(!window.claude){fetch('https://api.open-meteo.com/v1/forecast?latitude=46.05&longitude=14.51&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Europe%2FLjubljana&forecast_days=14').then(r=>r.json()).then(j=>{const d=j.daily;d.time.forEach((t,i)=>WX[t]=[d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i]||0,d.weather_code[i]]);render()}).catch(()=>{})}
+let openG='';const setG=g=>{openG=openG===g?'':g;for(const x of ['kaj','kdaj','kje']){document.getElementById('g-'+x).hidden=openG!==x;document.querySelector(`.gt[data-g="${x}"]`).setAttribute('aria-expanded',openG===x)}};
+document.querySelector('.gtogs').addEventListener('click',e=>{const b=e.target.closest('.gt');if(b)setG(b.dataset.g)});
+for(const r of ['cats','days','cities'])document.getElementById(r).addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(openG)setG(openG)},120)});
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.v=b.dataset.v;save();render()}});
 document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=b.dataset.c;save();render()}});
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.d=b.dataset.d;save();render()}});
