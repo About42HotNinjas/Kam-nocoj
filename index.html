@@ -126,7 +126,7 @@ button.c,a.c{white-space:nowrap}
 .gt span{font-size:12px;font-weight:700;color:var(--mute)}.gt span::after{content:' ▾'}
 .gt[aria-expanded=true]{border-color:var(--lamp);background:#173b47}.gt[aria-expanded=true] span::after{content:' ▴'}
 .gt b{font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grp{padding:10px 0 2px}
+.grp{padding:10px 0 2px}.gh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85em;opacity:.85;margin:0 0 6px}.gh .done{font:inherit;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 #count{color:#dfe9ea}body.hasbg .add{background:rgba(18,48,58,.85)}body.hasbg h2{text-shadow:0 2px 8px #000}
 body.hasbg .ev{background:rgba(11,31,36,.8);border-radius:12px;padding-inline:10px;border-top:0;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){#bgimg{transition:none}}
@@ -175,6 +175,7 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 <div class="gtogs" role="group" aria-label="Filtri"><button class="gt" data-g="kaj" aria-expanded="false"><span>Kaj</span><b id="cur-kaj"></b></button><button class="gt" data-g="kdaj" aria-expanded="false"><span>Kdaj</span><b id="cur-kdaj"></b></button><button class="gt" data-g="kje" aria-expanded="false"><span>Kje</span><b id="cur-kje"></b></button></div>
 <div class="grps">
 <div class="grp" id="g-kaj" hidden>
+<div class="gh"><span>Izbereš lahko več hkrati</span><button class="done" type="button">Končano ✓</button></div>
 <div class="row" id="cats" role="group" aria-label="Kategorija">
 <button class="c" data-c="all" aria-pressed="true">Vse</button>
 <button class="c" data-c="s" aria-pressed="false">Študentsko</button>
@@ -194,6 +195,7 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 </div>
 </div>
 <div class="grp" id="g-kje" hidden>
+<div class="gh"><span>Izbereš lahko več hkrati</span><button class="done" type="button">Končano ✓</button></div>
 <div class="row m" id="cities" role="group" aria-label="Mesto">
 <button class="c" data-m="all" aria-pressed="true">Povsod</button>
 <button class="c" data-m="lj" aria-pressed="false">Ljubljana</button>
@@ -454,10 +456,12 @@ function win(){
   return[T0,pd('2027-04-30')];
 }
 const tk=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t);return m?m[1].padStart(2,'0')+m[2]:t==='dopoldne'?'1000':t==='zvečer'?'2000':/no/.test(t)?'2330':'9999'};
-const okC=e=>st.c==='all'||(st.c==='fav'?fav.includes(key(e)):e.c.includes(st.c));
+const okC=e=>st.c==='all'||(st.c==='fav'?fav.includes(key(e)):st.c.split(',').some(c=>e.c.includes(c)));
+const tog=(cur,v,ex)=>{if(ex.includes(v))return v;let l=cur.split(',').filter(x=>x&&!ex.includes(x));l=l.includes(v)?l.filter(x=>x!==v):l.concat(v);return l.length?l.join(','):'all'};
+const lab=(s,m)=>{const l=s.split(',');return l.length>2?l.length+' izbrana':l.map(x=>m[x]||'').join(' + ')};
 const price=e=>{if(/prost|brezpla|na prostem/i.test(e.p))return 0;const m=/(\d+)/.exec(e.p);return m&&/€/.test(e.p)?+m[1]:null};
 const city=e=>{const t=e.v+' '+(e.x||'');return /graz|avstrij|straß/i.test(t)?'gr':/maribor/i.test(t)?'mb':/celje/i.test(t)?'ce':/snovik|kamnik|domžale|medvode|šoštanj|kidričevo/i.test(t)?'dr':'lj'};
-const okP=e=>{if(st.city!=='all'&&city(e)!==st.city)return false;if(!st.ch)return true;const v=price(e);return v!==null&&v<=10};
+const okP=e=>{if(st.city!=='all'&&!st.city.split(',').includes(city(e)))return false;if(!st.ch)return true;const v=price(e);return v!==null&&v<=10};
 const okQ=e=>!st.q||(e.n+' '+e.v+' '+(e.x||'')).toLowerCase().includes(st.q);
 const soon=e=>{if(e.d!==ymd(new Date()))return false;const m=/^(\d{1,2}):(\d\d)/.exec(e.t);if(!m)return false;const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+m[1],+m[2]);const df=(t-n)/6e4;return df>-90&&df<240};
 let seen=null,firstVisit=false;try{const r=localStorage.getItem('ktl-seen');seen=new Set(r?JSON.parse(r):[]);firstVisit=!r}catch(x){seen=new Set();firstVisit=true}
@@ -505,10 +509,10 @@ function tonight(){
 }
 function render(){
   {const C={all:'Vse',s:'Študentsko',f:'Zastonj',p:'Zabave',d:'Ples',k:'Kultura',fav:'Shranjeno'},D={today:'Danes',tom:'Jutri',wknd:'Ta vikend',week:'7 dni',all:'Vse naprej'},M={all:'Povsod',lj:'Ljubljana',mb:'Maribor',ce:'Celje',gr:'Graz',dr:'Drugje'};
-   document.getElementById('cur-kaj').textContent=C[st.c]||'Vse';document.getElementById('cur-kdaj').textContent=st.v==='cal'?'Koledar':D[st.d];document.querySelector('.gt[data-g="kdaj"]').disabled=st.v==='cal';document.getElementById('cur-kje').textContent=M[st.city];}
+   document.getElementById('cur-kaj').textContent=lab(st.c,C)||'Vse';document.getElementById('cur-kdaj').textContent=st.v==='cal'?'Koledar':D[st.d];document.querySelector('.gt[data-g="kdaj"]').disabled=st.v==='cal';document.getElementById('cur-kje').textContent=lab(st.city,M)||'Povsod';}
   document.body.classList.toggle('compact',!!st.cmp);document.getElementById('cmp').setAttribute('aria-pressed',!!st.cmp);
   tonight();
-  for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',b.dataset.m===st.city);
+  for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',st.city.split(',').includes(b.dataset.m));
   {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':st.c==='s'?'bg-studentsko.jpg':'';if(im){bg.style.backgroundImage='url('+im+')';bg.style.backgroundSize=st.c==='p'?'auto 135%':'cover';bg.style.backgroundPosition=st.c==='p'?'50% 80%':st.c==='s'?'48% 40%':'center 35%'}bg.classList.toggle('bright',st.c==='s');document.body.classList.toggle('hasbg',!!im);}
   {const n=(st.c!=='all')+(st.city!=='all')+(!!st.ch)+(!!st.q)+(st.v!=='cal'&&st.d!=='week');document.getElementById('fcount').textContent=n?'('+n+')':'';}
     document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
@@ -516,8 +520,8 @@ function render(){
   document.getElementById('pick').innerHTML='';
   for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===st.v);
   document.getElementById('days').hidden=st.v==='cal';
-  if(st.v==='cal'){for(const b of document.querySelectorAll('#cats button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);renderCal();return}
-  for(const b of document.querySelectorAll('#cats button'))b.setAttribute('aria-pressed',b.dataset.c===st.c);
+  if(st.v==='cal'){for(const b of document.querySelectorAll('#cats button'))b.setAttribute('aria-pressed',st.c.split(',').includes(b.dataset.c));renderCal();return}
+  for(const b of document.querySelectorAll('#cats button'))b.setAttribute('aria-pressed',st.c.split(',').includes(b.dataset.c));
   for(const b of document.querySelectorAll('#days button'))b.setAttribute('aria-pressed',b.dataset.d===st.d);
   const[a,b]=win(),A=ymd(a),B=ymd(b);
   const ev=E.concat(E2).filter(e=>e.d>=A&&e.d<=B&&okC(e)&&okQ(e)&&okP(e)).sort((x,y)=>(x.d+tk(x.t)).localeCompare(y.d+tk(y.t)));
@@ -532,7 +536,7 @@ function render(){
   document.getElementById('count').textContent=n+(n===1?' dogodek':n===2?' dogodka':n<5?' dogodki':' dogodkov');
 }
 
-document.getElementById('cities').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.city=b.dataset.m;save();render()}});
+document.getElementById('cities').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.city=tog(st.city,b.dataset.m,['all']);save();render()}});
 document.getElementById('reset').addEventListener('click',()=>{st.c='all';st.d='week';st.ch=false;st.city='all';st.q='';document.getElementById('q').value='';save();render()});
 document.getElementById('cheap').addEventListener('click',()=>{st.ch=!st.ch;save();render()});
 document.getElementById('rnd').addEventListener('click',()=>{
@@ -553,10 +557,11 @@ document.getElementById('tonight').addEventListener('click',e=>{const b=e.target
 setTimeout(()=>{try{localStorage.setItem('ktl-seen',JSON.stringify(E.map(key)))}catch(x){}},4000);
 if(!window.claude){fetch('https://api.open-meteo.com/v1/forecast?latitude=46.05&longitude=14.51&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Europe%2FLjubljana&forecast_days=14').then(r=>r.json()).then(j=>{const d=j.daily;d.time.forEach((t,i)=>WX[t]=[d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i]||0,d.weather_code[i]]);render()}).catch(()=>{})}
 let openG='';const setG=g=>{openG=openG===g?'':g;for(const x of ['kaj','kdaj','kje']){document.getElementById('g-'+x).hidden=openG!==x;document.querySelector(`.gt[data-g="${x}"]`).setAttribute('aria-expanded',openG===x)}};
+document.addEventListener('click',e=>{if(e.target.closest('.gh .done')&&openG)setG(openG)});
 document.querySelector('.gtogs').addEventListener('click',e=>{const b=e.target.closest('.gt');if(b)setG(b.dataset.g)});
-for(const r of ['cats','days','cities'])document.getElementById(r).addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(openG)setG(openG)},120)});
+for(const r of ['days'])document.getElementById(r).addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(openG)setG(openG)},120)});
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.v=b.dataset.v;save();render()}});
-document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=b.dataset.c;save();render()}});
+document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.c=tog(st.c,b.dataset.c,['all','fav']);save();render()}});
 document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.d=b.dataset.d;save();render()}});
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
 {let sx=0,sy=0;const mn=document.querySelector('main');
