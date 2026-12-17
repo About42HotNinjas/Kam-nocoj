@@ -513,7 +513,7 @@ function render(){
   document.body.classList.toggle('compact',!!st.cmp);document.getElementById('cmp').setAttribute('aria-pressed',!!st.cmp);
   tonight();
   for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',st.city.split(',').includes(b.dataset.m));
-  {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':st.c==='s'?'bg-studentsko.jpg':'';if(im){bg.style.backgroundImage='url('+im+')';bg.style.backgroundSize=st.c==='p'?'auto 135%':'cover';bg.style.backgroundPosition=st.c==='p'?'50% 80%':st.c==='s'?'48% 40%':'center 35%'}bg.classList.toggle('bright',st.c==='s');document.body.classList.toggle('hasbg',!!im);}
+  {const bg=document.getElementById('bgimg'),c0=st.c.split(',')[0],BG={p:['bg-zabave.jpg','auto 135%','50% 80%'],k:['bg-kultura.jpg','cover','center 35%'],s:['bg-studentsko.jpg','cover','48% 40%'],d:['bg-ples.jpg','cover','center 65%'],f:['bg-zastonj.jpg','cover','center 30%']}[c0],im=BG?BG[0]:'';if(BG){bg.style.backgroundImage='url('+im+')';bg.style.backgroundSize=BG[1];bg.style.backgroundPosition=BG[2]}bg.classList.toggle('bright',c0==='s'||c0==='f');document.body.classList.toggle('hasbg',!!im);}
   {const n=(st.c!=='all')+(st.city!=='all')+(!!st.ch)+(!!st.q)+(st.v!=='cal'&&st.d!=='week');document.getElementById('fcount').textContent=n?'('+n+')':'';}
     document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
   document.getElementById('cheap').setAttribute('aria-pressed',!!st.ch);
