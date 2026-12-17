@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kam nocoj v Ljubljani</title>
-<meta name="claude:search" content="Mobilni seznam dogodkov v Ljubljani za študente: zabave, koncerti, plesni večeri v Ljubljani, Celju, Mariboru in Gradcu, dogodki v študentskih domovih, brezplačni dogodki in kultura. Filtriraš po kategoriji in datumu, pregleduješ mesečni koledar s swipanjem, dobiš naključni predlog, filtriraš poceni dogodke, dodaš dogodek v Google koledar, iščeš, shraniš priljubljene in dodaš svoje dogodke z obrazcem. Temna nočna stran z ilustracijo mesta z lučkami, kot žepni napovednik dogodkov ali event guide.">
+<meta name="claude:search" content="Mobilni seznam dogodkov v Ljubljani za študente: zabave, koncerti, plesni večeri v Ljubljani, Celju, Mariboru in Gradcu, dogodki v študentskih domovih, brezplačni dogodki in kultura. Filtriraš po kategoriji in datumu, pregleduješ mesečni koledar s swipanjem, dobiš naključni predlog, filtriraš poceni dogodke in po mestih, dodaš dogodek v Google koledar, iščeš, shraniš priljubljene in dodaš svoje dogodke z obrazcem. Temna nočna stran z ilustracijo mesta z lučkami, kot žepni napovednik dogodkov ali event guide.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f24">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,17 +18,21 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1f24;--panel:#12303a;--line:#22495a;--ink:#f3efe6;--mute:#a9bfc4;--hot:#ff5a3c;--lamp:#ffd166;--mint:#7fe0c2}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:120px}
+html{scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--lamp)}
 header{position:relative;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,5vw) 0;background:linear-gradient(#081418,#0b1f24)}
 h1{font-family:Anybody,Impact,sans-serif;font-stretch:110%;font-weight:800;font-size:clamp(34px,9vw,52px);line-height:1.05;margin:6px 0 4px;max-width:12ch}
 .sub{color:var(--mute);margin:0 0 8px;max-width:40ch}
 svg.city{display:block;width:100%;height:auto;max-height:260px;margin-top:-10px}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,5vw)}
-.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.bar{background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line);padding:6px max(16px,5vw) 12px}
+.mini{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(16px,5vw);padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.mini .row{padding:0}
+a.c.fl{display:inline-flex;align-items:center;text-decoration:none;background:var(--hot);border-color:var(--hot);color:#fff}
+.lbl{margin:10px 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
 .row::-webkit-scrollbar{display:none}
-button.c{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+button.c,a.c{flex:none;min-height:46px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 button.c[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
 .row.d button.c[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#1a1300}
 button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
@@ -74,7 +78,15 @@ button.go{background:var(--hot);border-color:var(--hot);color:#fff;justify-self:
 .acts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.acts a,.acts .shr{min-height:36px;display:inline-flex;align-items:center}
 .shr{background:none;border:0;color:var(--lamp);text-decoration:underline;font:inherit;font-size:15px;cursor:pointer;padding:0}
 .grid{touch-action:pan-y}
-.cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.cnt #count{margin:0}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.cnt .row.m button.c[aria-pressed=true]{background:#8fb8ff;border-color:#8fb8ff;color:#0a1a33}
+#reset{background:none;border-style:dashed;color:var(--mute)}
+#bgimg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
+#bgimg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,31,36,.55),rgba(11,31,36,.9) 45%,rgba(11,31,36,.95))}
+body.hasbg #bgimg{opacity:1}body.hasbg{background:#0b1f24}
+body.hasbg header{background:transparent}body.hasbg .bar{background:rgba(11,31,36,.55)}
+body.hasbg .ev{background:rgba(11,31,36,.72);border-radius:12px;padding-inline:10px;border-top:0;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){#bgimg{transition:none}}
+#count{margin:0}
 #rnd{background:var(--mint);border-color:var(--mint);color:#06261d;min-height:40px}
 #cheap[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#06261d}
 #off{margin:6px 0 0;color:var(--lamp);font-size:14px}
@@ -90,6 +102,7 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 </style>
 </head>
 <body>
+<div id="bgimg" aria-hidden="true"></div>
 <header>
 <h1>Kam nocoj v Ljubljani</h1>
 <p class="sub">Študentske zabave, koncerti in brezplačni dogodki v mestu, zbrani na enem mestu.</p>
@@ -111,9 +124,10 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 </svg>
 </header>
 
-<div class="bar">
-<div class="row" id="views" role="group" aria-label="Pogled"><button class="c" data-v="list" aria-pressed="true">Seznam</button><button class="c" data-v="cal" aria-pressed="false">Koledar</button></div>
+<div class="mini"><div class="row" id="views" role="group" aria-label="Pogled"><button class="c" data-v="list" aria-pressed="true">Seznam</button><button class="c" data-v="cal" aria-pressed="false">Koledar</button></div><a class="c fl" href="#filtri" id="flink">Filtri <span id="fcount"></span></a></div>
+<div class="bar" id="filtri">
 <input id="q" type="search" placeholder="Išči: Metelkova, koncert, Rog …" aria-label="Iskanje dogodkov">
+<p class="lbl">Kaj</p>
 <div class="row" id="cats" role="group" aria-label="Kategorija">
 <button class="c" data-c="all" aria-pressed="true">Vse</button>
 <button class="c" data-c="s" aria-pressed="false">Študentsko</button>
@@ -122,14 +136,24 @@ h2 .rel{font:600 13px Inter,sans-serif;color:var(--lamp);margin-left:auto}
 <button class="c" data-c="d" aria-pressed="false">Ples</button>
 <button class="c" data-c="k" aria-pressed="false">Kultura</button>
 <button class="c" data-c="fav" aria-pressed="false">★ Shranjeno <span id="favn"></span></button>
-<button class="c" id="cheap" aria-pressed="false">Poceni (do 10 €)</button>
 </div>
+<div class="row"><button class="c" id="cheap" aria-pressed="false">Poceni (do 10 €)</button><button class="c" id="reset">Počisti filtre</button></div>
+<p class="lbl" id="dlbl">Kdaj</p>
 <div class="row d" id="days" role="group" aria-label="Datum">
 <button class="c" data-d="today" aria-pressed="false">Danes</button>
 <button class="c" data-d="tom" aria-pressed="false">Jutri</button>
 <button class="c" data-d="wknd" aria-pressed="false">Ta vikend</button>
 <button class="c" data-d="week" aria-pressed="true">7 dni</button>
 <button class="c" data-d="all" aria-pressed="false">Vse naprej</button>
+</div>
+<p class="lbl">Kje</p>
+<div class="row m" id="cities" role="group" aria-label="Mesto">
+<button class="c" data-m="all" aria-pressed="true">Povsod</button>
+<button class="c" data-m="lj" aria-pressed="false">Ljubljana</button>
+<button class="c" data-m="mb" aria-pressed="false">Maribor</button>
+<button class="c" data-m="ce" aria-pressed="false">Celje</button>
+<button class="c" data-m="gr" aria-pressed="false">Graz in Avstrija</button>
+<button class="c" data-m="dr" aria-pressed="false">Drugje</button>
 </div>
 <div class="cnt"><p id="count"></p><button class="c" id="rnd">Presenetí me</button></div><p id="off" hidden>Brez povezave. Prikazujem shranjene dogodke.</p>
 </div>
@@ -340,9 +364,9 @@ const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const add=(x,n)=>{const y=new Date(x);y.setDate(y.getDate()+n);return y};
 const now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-let st={c:'all',d:'week',q:'',v:'list',m:'',sel:'',ch:false},fav=[];
+let st={c:'all',d:'week',q:'',v:'list',m:'',sel:'',ch:false,city:'all'},fav=[];
 try{fav=JSON.parse(localStorage.getItem('ktl-fav')||'[]');if(!Array.isArray(fav))fav=[];Object.assign(st,JSON.parse(localStorage.getItem('ktl-st')||'{}'));st.q=''}catch(e){}
-const save=()=>{try{localStorage.setItem('ktl-fav',JSON.stringify(fav));localStorage.setItem('ktl-st',JSON.stringify({c:st.c,d:st.d,v:st.v,ch:st.ch}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ktl-fav',JSON.stringify(fav));localStorage.setItem('ktl-st',JSON.stringify({c:st.c,d:st.d,v:st.v,ch:st.ch,city:st.city}))}catch(e){}};
 const key=e=>(e.d||e.a)+'|'+e.n;
 function win(){
   if(st.d==='today')return[T0,T0];
@@ -354,7 +378,8 @@ function win(){
 const tk=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t);return m?m[1].padStart(2,'0')+m[2]:t==='dopoldne'?'1000':t==='zvečer'?'2000':/no/.test(t)?'2330':'9999'};
 const okC=e=>st.c==='all'||(st.c==='fav'?fav.includes(key(e)):e.c.includes(st.c));
 const price=e=>{if(/prost|brezpla|na prostem/i.test(e.p))return 0;const m=/(\d+)/.exec(e.p);return m&&/€/.test(e.p)?+m[1]:null};
-const okP=e=>{if(!st.ch)return true;const v=price(e);return v!==null&&v<=10};
+const city=e=>{const t=e.v+' '+(e.x||'');return /graz|avstrij|straß/i.test(t)?'gr':/maribor/i.test(t)?'mb':/celje/i.test(t)?'ce':/snovik|kamnik|domžale|medvode|šoštanj|kidričevo/i.test(t)?'dr':'lj'};
+const okP=e=>{if(st.city!=='all'&&city(e)!==st.city)return false;if(!st.ch)return true;const v=price(e);return v!==null&&v<=10};
 const okQ=e=>!st.q||(e.n+' '+e.v+' '+(e.x||'')).toLowerCase().includes(st.q);
 const soon=e=>{if(e.d!==ymd(new Date()))return false;const m=/^(\d{1,2}):(\d\d)/.exec(e.t);if(!m)return false;const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+m[1],+m[2]);const df=(t-n)/6e4;return df>-90&&df<240};
 const tags=e=>'<div class="tags">'+(soon(e)?'<span class="tag soon">Kmalu</span>':'')+e.c.map(c=>`<span class="tag ${TL[c][1]}">${TL[c][0]}</span>`).join('')+`<span class="tag">${esc(e.p)}</span></div>`;
@@ -390,6 +415,10 @@ function renderCal(){
 }
 
 function render(){
+  for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',b.dataset.m===st.city);
+  {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':'';if(im)bg.style.backgroundImage='url('+im+')';document.body.classList.toggle('hasbg',!!im);}
+  {const n=(st.c!=='all')+(st.city!=='all')+(!!st.ch)+(!!st.q)+(st.v!=='cal'&&st.d!=='week');document.getElementById('fcount').textContent=n?'('+n+')':'';}
+  document.getElementById('dlbl').hidden=st.v==='cal';
   document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
   document.getElementById('cheap').setAttribute('aria-pressed',!!st.ch);
   document.getElementById('pick').innerHTML='';
@@ -409,6 +438,8 @@ function render(){
   document.getElementById('count').textContent=n+(n===1?' dogodek':n===2?' dogodka':n<5?' dogodki':' dogodkov');
 }
 
+document.getElementById('cities').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.city=b.dataset.m;save();render()}});
+document.getElementById('reset').addEventListener('click',()=>{st.c='all';st.d='week';st.ch=false;st.city='all';st.q='';document.getElementById('q').value='';save();render()});
 document.getElementById('cheap').addEventListener('click',()=>{st.ch=!st.ch;save();render()});
 document.getElementById('rnd').addEventListener('click',()=>{
   const now=ymd(T0),lim=ymd(add(T0,st.d==='today'?0:st.d==='tom'?1:6));
