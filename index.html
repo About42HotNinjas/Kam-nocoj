@@ -83,10 +83,10 @@ button.go{background:var(--hot);border-color:var(--hot);color:#fff;justify-self:
 .cnt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.cnt .row.m button.c[aria-pressed=true]{background:#8fb8ff;border-color:#8fb8ff;color:#0a1a33}
 #reset{background:none;border-style:dashed;color:var(--mute)}
 #bgimg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
-#bgimg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,31,36,.55),rgba(11,31,36,.9) 45%,rgba(11,31,36,.95))}
+#bgimg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,31,36,.05),rgba(11,31,36,.35) 50%,rgba(11,31,36,.6))}
 body.hasbg #bgimg{opacity:1}body.hasbg{background:#0b1f24}
-body.hasbg header{background:transparent}body.hasbg .bar{background:rgba(11,31,36,.55)}
-body.hasbg .ev{background:rgba(11,31,36,.72);border-radius:12px;padding-inline:10px;border-top:0;margin-bottom:8px}
+body.hasbg header{background:transparent;text-shadow:0 2px 8px #000}body.hasbg svg.city{visibility:hidden;max-height:200px}body.hasbg .bar{background:rgba(11,31,36,.6);border-radius:0}body.hasbg .lbl{color:#dfe9ea}body.hasbg #count{color:#dfe9ea}body.hasbg .add{background:rgba(18,48,58,.85)}body.hasbg h2{text-shadow:0 2px 8px #000}
+body.hasbg .ev{background:rgba(11,31,36,.8);border-radius:12px;padding-inline:10px;border-top:0;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){#bgimg{transition:none}}
 #count{margin:0}
 #rnd{background:var(--mint);border-color:var(--mint);color:#06261d;min-height:40px}
@@ -418,7 +418,7 @@ function renderCal(){
 
 function render(){
   for(const b of document.querySelectorAll('#cities button'))b.setAttribute('aria-pressed',b.dataset.m===st.city);
-  {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':'';if(im)bg.style.backgroundImage='url('+im+')';document.body.classList.toggle('hasbg',!!im);}
+  {const bg=document.getElementById('bgimg'),im=st.c==='p'?'bg-zabave.jpg':st.c==='k'?'bg-kultura.jpg':'';if(im){bg.style.backgroundImage='url('+im+')';bg.style.backgroundSize=st.c==='p'?'auto 135%':'cover';bg.style.backgroundPosition=st.c==='p'?'50% 80%':'center 35%'}document.body.classList.toggle('hasbg',!!im);}
   {const n=(st.c!=='all')+(st.city!=='all')+(!!st.ch)+(!!st.q)+(st.v!=='cal'&&st.d!=='week');document.getElementById('fcount').textContent=n?'('+n+')':'';}
   document.getElementById('dlbl').hidden=st.v==='cal';
   document.getElementById('favn').textContent=fav.length?'('+fav.length+')':'';
